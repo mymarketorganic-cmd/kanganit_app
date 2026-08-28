@@ -44,7 +44,7 @@ jobs:
 
     - name: Build APK
       run: |
-        flet build apk --project KanganIT --org ir.kanganit -v --no-input
+        flet build apk --project KanganIT --org ir.kanganit -vv
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
