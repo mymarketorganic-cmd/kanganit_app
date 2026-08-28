@@ -1,0 +1,12 @@
+[tool.flet]
+org = "ir.kanganit"
+product = "KanganIT"
+description = "اپلیکیشن رزومه و نمونه‌کارهای عباس جمالی‌نژاد"
+
+[tool.flet.app]
+path = "main.py"
+assets_dir = "assets"
+
+[tool.poetry.dependencies]
+python = "^3.10"
+flet = "*"
