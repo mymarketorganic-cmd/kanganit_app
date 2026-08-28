@@ -2,7 +2,9 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
@@ -10,36 +12,42 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    - name: Checkout repository
+      uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: 'stable'
+    - name: Set up Java
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '17'
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
+    - name: Set up Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        channel: 'stable'
+        cache: true
 
-      - name: Install dependencies & Flet CLI
-        run: |
-          python -m pip install --upgrade pip
-          pip install flet
+    - name: Accept Android Licenses
+      run: |
+        yes | flutter doctor --android-licenses || true
 
-      - name: Build APK
-        run: |
-          flet build apk --project KanganIT --org ir.kanganit
+    - name: Install dependencies & Flet
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install "flet[all]"
 
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: KanganIT-Release-APK
-          path: build/apk/*.apk
+    - name: Build APK
+      run: |
+        flet build apk --project KanganIT --org ir.kanganit -v --no-input
+
+    - name: Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: KanganIT-APK
+        path: build/apk/*.apk
